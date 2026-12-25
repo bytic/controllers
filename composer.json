@@ -26,6 +26,7 @@
     "bytic/phpqatools": "^1.0",
     "mockery/mockery": "^1.0",
     "bytic/dispatcher": "^1.0|^2.0",
+    "bytic/router": "^1.0|^2.0",
     "bytic/view": "^1.0|^2.0"
   },
   "autoload": {
