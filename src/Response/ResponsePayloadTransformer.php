@@ -101,7 +101,7 @@ class ResponsePayloadTransformer
     protected function responseControllerMethod(): string
     {
         return $this->controller->getAction()
-            . Str::studly($this->payload->getFormat())
+            . Str::studly((string) $this->payload->getFormat())
             . 'Response';
     }
 }

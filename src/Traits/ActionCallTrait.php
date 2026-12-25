@@ -1,12 +1,17 @@
 <?php
 
-declare(strict_types=1);
+// Not strict_types: route parameters are strings, and an action can ask for an int, as in Symfony.
 
 namespace Nip\Controllers\Traits;
 
+use Nip\Controllers\AbstractController;
+use Nip\Controllers\Controller;
+use Nip\Controllers\ViewController;
 use Nip\Dispatcher\Resolver\ClassResolver\NameFormatter;
 use Nip\Http\Response\Response;
 use Psr\Http\Message\ResponseInterface;
+use ReflectionMethod;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -52,7 +57,7 @@ trait ActionCallTrait
     /**
      * @param array $parameters
      *
-     * @return ResponseInterface
+     * @return ResponseInterface|SymfonyResponse
      */
     protected function runAction($method, $parameters = [])
     {
@@ -61,25 +66,41 @@ trait ActionCallTrait
 
         $response = \call_user_func_array([$this, $method], $parameters);
 
-        if ($response instanceof ResponseInterface) {
+        if ($response instanceof ResponseInterface || $response instanceof SymfonyResponse) {
             $this->setResponse($response);
         }
 
         $this->invokeStage('afterAction');
 
-        if ($this->hasResponse()) {
-            return $this->getResponse();
+        // hasResponse() is false for the plain responses of Symfony
+        if ($this->hasResponse() || $this->response instanceof SymfonyResponse) {
+            return $this->response;
         }
 
         return $this->getResponse(true);
     }
 
     /**
+     * Action names can come from the URL. So only public methods written in the
+     * controllers of the application are actions, not those of the base controllers.
+     *
      * @return bool
      */
     protected function validAction($action)
     {
-        return \in_array($action, get_class_methods(static::class));
+        $action = (string) $action;
+        if (str_starts_with($action, '__') || !\in_array($action, get_class_methods($this), true)) {
+            return false;
+        }
+
+        $method = new ReflectionMethod($this, $action);
+
+        return $method->isPublic()
+            && !\in_array(
+                $method->getDeclaringClass()->getName(),
+                [Controller::class, AbstractController::class, ViewController::class],
+                true
+            );
     }
 
     /**
