@@ -11,14 +11,14 @@ use Nip\Http\Request;
  */
 trait HttpsTrait
 {
-    public function checkSecureRequest(Request $request = null)
+    public function checkSecureRequest(?Request $request = null)
     {
         if ($this->needsSecureRequest($request)) {
             $this->forceSecureRequest($request);
         }
     }
 
-    public function forceSecureRequest(Request $request = null)
+    public function forceSecureRequest(?Request $request = null)
     {
         $request = $request ?: $this->getRequest();
         if ($this->isSecureRequest($request)) {
@@ -32,7 +32,7 @@ trait HttpsTrait
      *
      * @return mixed
      */
-    public function isSecureRequest(Request $request = null)
+    public function isSecureRequest(?Request $request = null)
     {
         $request = $request ?: $this->getRequest();
 
@@ -42,7 +42,7 @@ trait HttpsTrait
     /**
      * @return bool
      */
-    protected function needsSecureRequest(Request $request = null)
+    protected function needsSecureRequest(?Request $request = null)
     {
         return false;
     }
