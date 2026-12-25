@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+// Not strict_types: route parameters are strings, and an action can ask for an int, as in Symfony.
 
 namespace Nip\Controllers\Traits;
 
@@ -11,6 +11,7 @@ use Nip\Dispatcher\Resolver\ClassResolver\NameFormatter;
 use Nip\Http\Response\Response;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionMethod;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -56,7 +57,7 @@ trait ActionCallTrait
     /**
      * @param array $parameters
      *
-     * @return ResponseInterface
+     * @return ResponseInterface|SymfonyResponse
      */
     protected function runAction($method, $parameters = [])
     {
@@ -65,14 +66,15 @@ trait ActionCallTrait
 
         $response = \call_user_func_array([$this, $method], $parameters);
 
-        if ($response instanceof ResponseInterface) {
+        if ($response instanceof ResponseInterface || $response instanceof SymfonyResponse) {
             $this->setResponse($response);
         }
 
         $this->invokeStage('afterAction');
 
-        if ($this->hasResponse()) {
-            return $this->getResponse();
+        // hasResponse() is false for the plain responses of Symfony
+        if ($this->hasResponse() || $this->response instanceof SymfonyResponse) {
+            return $this->response;
         }
 
         return $this->getResponse(true);
