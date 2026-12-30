@@ -21,3 +21,15 @@ See [SYMFONY_COMPATIBILITY.md](SYMFONY_COMPATIBILITY.md) for detailed documentat
 - Migration guide from `Controller` to `AbstractController`
 - Security, forms, and flash message handling
 - Differences from Symfony and future migration path
+
+## Which methods are pages
+
+Public methods of your controllers, and of your own traits, can be opened as pages. Mark a public
+helper method with an attribute to keep it out:
+
+```php
+use Nip\Controllers\Attributes\NotAnAction;
+
+#[NotAnAction]
+public function helper() {}
+```

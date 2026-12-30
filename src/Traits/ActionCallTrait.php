@@ -5,6 +5,7 @@
 namespace Nip\Controllers\Traits;
 
 use Nip\Controllers\AbstractController;
+use Nip\Controllers\Attributes\NotAnAction;
 use Nip\Controllers\Controller;
 use Nip\Controllers\ViewController;
 use Nip\Dispatcher\Resolver\ClassResolver\NameFormatter;
@@ -82,7 +83,8 @@ trait ActionCallTrait
 
     /**
      * Action names can come from the URL. So only public methods written in the
-     * controllers of the application are actions, not those of the base controllers.
+     * controllers of the application are actions, not those of the base controllers,
+     * nor those of the traits in this package, nor those marked with #[NotAnAction].
      *
      * @return bool
      */
@@ -100,7 +102,10 @@ trait ActionCallTrait
                 $method->getDeclaringClass()->getName(),
                 [Controller::class, AbstractController::class, ViewController::class],
                 true
-            );
+            )
+            // PHP reports a trait method as declared by the class, but keeps the file of the trait
+            && \dirname((string) $method->getFileName()) !== __DIR__
+            && [] === $method->getAttributes(NotAnAction::class);
     }
 
     /**
