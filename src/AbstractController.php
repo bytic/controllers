@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nip\Controllers;
 
+use Nip\Controllers\Traits\HasViewTrait;
 use Nip\Http\Response\JsonResponse;
 use Nip\Http\Response\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -68,23 +69,29 @@ abstract class AbstractController extends Controller
     }
 
     /**
-     * Renders a view and returns the rendered content as a string.
+     * Renders a view inside the layout and returns the content as a string.
      *
-     * @param string $view       The view name
+     * The controller needs HasViewTrait for this.
+     *
+     * @param string $view       The view name: "view" is posts/view in the posts controller, and a
+     *                           name with a slash is used as it is
      * @param array  $parameters An array of parameters to pass to the view
      *
      * @return string
      */
     protected function renderView(string $view, array $parameters = []): string
     {
-        // Set view parameters
+        if (!method_exists($this, 'loadView')) {
+            throw new \LogicException(sprintf('Add the trait "%s" to "%s" to render views.', HasViewTrait::class, static::class));
+        }
+
         $viewObj = $this->getView();
         foreach ($parameters as $key => $value) {
             $viewObj->set($key, $value);
         }
+        $viewObj->setBlock('content', str_contains($view, '/') ? $view : $this->getName() . '/' . $view);
 
-        // Load the view and return content
-        return $this->loadView(true);
+        return (string) $this->loadView(true);
     }
 
     /**

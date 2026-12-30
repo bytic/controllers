@@ -34,7 +34,7 @@ trait HasViewTrait
     {
         $view = $this->getView();
         $this->populateView($view);
-        $content = $view->load($this->getLayoutPath());
+        $content = $view->load($this->getLayoutPath(), [], true);
         if (true == $return) {
             return $content;
         }
