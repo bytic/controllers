@@ -31,7 +31,7 @@ trait ErrorHandling
      */
     protected function createNotFoundException(
         string $message = 'Not Found',
-        \Throwable $previous = null
+        ?\Throwable $previous = null
     ): NotFoundHttpException {
         return new NotFoundHttpException($message, $previous);
     }
@@ -47,7 +47,7 @@ trait ErrorHandling
      */
     protected function createAccessDeniedException(
         string $message = 'Access Denied.',
-        \Throwable $previous = null
+        ?\Throwable $previous = null
     ): AccessDeniedException {
         if (!class_exists(AccessDeniedException::class)) {
             throw new \LogicException('You can not use the "createAccessDeniedException" method if the Security component is not available. Try running "composer require symfony/security-bundle".');
