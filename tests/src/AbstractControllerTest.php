@@ -79,6 +79,29 @@ class AbstractControllerTest extends AbstractTest
         self::assertEquals(301, $response->getStatusCode());
     }
 
+    public function testCreateFormWithByticForm()
+    {
+        if (!method_exists(\Nip\Form\FormFactory::class, 'create')) {
+            self::markTestSkipped('Needs bytic/form 2.2.');
+        }
+        $controller = new class extends AbstractController {
+            public function getRequest($autoInit = null)
+            {
+                return \Nip\Http\Request::create('/', 'POST', ['name' => 'Ana']);
+            }
+
+            public function form(array $data)
+            {
+                return $this->createForm(\Nip\Controllers\Tests\Fixtures\Forms\NameForm::class, $data, ['method' => 'POST']);
+            }
+        };
+
+        $form = $controller->form(['name' => 'Ion']);
+        self::assertSame('Ion', $form->get('name')->getValue());
+        self::assertTrue($form->execute());
+        self::assertSame('Ana', $form->get('name')->getValue());
+    }
+
     public function testCreateNotFoundException()
     {
         $controller = new class extends AbstractController {

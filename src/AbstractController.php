@@ -316,6 +316,8 @@ abstract class AbstractController extends Controller
     /**
      * Creates and returns a Form instance from the type of the form.
      *
+     * The type can also be a form class of bytic/form. That form then reads the request of this controller.
+     *
      * @param string $type    The fully qualified class name of the form type
      * @param mixed  $data    The initial data for the form
      * @param array  $options An array of options
@@ -326,11 +328,42 @@ abstract class AbstractController extends Controller
      */
     protected function createForm(string $type, mixed $data = null, array $options = []): mixed
     {
-        if (!function_exists('app') || !app()->has('form.factory')) {
-            throw new \LogicException('Form factory is not available. Register a "form.factory" service in your application container.');
+        if (is_subclass_of($type, \Nip\Form\AbstractForm::class)) {
+            return $this->createByticForm($type, $data, $options);
         }
 
-        return app('form.factory')->create($type, $data, $options);
+        return $this->symfonyFormFactory()->create($type, $data, $options);
+    }
+
+    private function symfonyFormFactory(): mixed
+    {
+        if (function_exists('app') && app()->has('form.factory')) {
+            return app('form.factory');
+        }
+
+        if (class_exists(\Nip\Form\Symfony\SymfonyForms::class)) {
+            return \Nip\Form\Symfony\SymfonyForms::factory();
+        }
+
+        throw new \LogicException('Form factory is not available. Register a "form.factory" service in your application container.');
+    }
+
+    private function createByticForm(string $type, mixed $data, array $options): \Nip\Form\AbstractForm
+    {
+        $factory = new \Nip\Form\FormFactory();
+        if (!method_exists($factory, 'create')) {
+            throw new \LogicException('Creating bytic forms with createForm() needs bytic/form 2.2 or newer.');
+        }
+
+        $form = $factory->create($type, $data, $options);
+        $request = $this->getRequest();
+
+        // The request of the dispatcher is a PSR-7 request that holds the one of Symfony
+        if ($request instanceof \Nip\Http\Request\PsrRequest) {
+            $request = $request->getSymfonyRequest();
+        }
+
+        return $request instanceof \Symfony\Component\HttpFoundation\Request ? $form->setRequest($request) : $form;
     }
 
     /**
@@ -345,11 +378,7 @@ abstract class AbstractController extends Controller
      */
     protected function createFormBuilder(mixed $data = null, array $options = []): mixed
     {
-        if (!function_exists('app') || !app()->has('form.factory')) {
-            throw new \LogicException('Form factory is not available. Register a "form.factory" service in your application container.');
-        }
-
-        return app('form.factory')->createBuilder(
+        return $this->symfonyFormFactory()->createBuilder(
             \Symfony\Component\Form\Extension\Core\Type\FormType::class,
             $data,
             $options

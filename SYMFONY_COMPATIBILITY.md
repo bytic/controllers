@@ -191,6 +191,14 @@ Creates a form instance.
 $form = $this->createForm(ProductType::class, $product);
 ```
 
+With `bytic/form` 2.2, the type can also be a ByTIC form class. The form then reads the request of the controller:
+
+```php
+$form = $this->createForm(ProductForm::class, $product, ['method' => 'POST']);
+```
+
+Symfony forms use the `form.factory` service, or else the factory of `bytic/form`.
+
 #### `createFormBuilder(mixed $data = null, array $options = []): mixed`
 
 Creates a form builder instance.
