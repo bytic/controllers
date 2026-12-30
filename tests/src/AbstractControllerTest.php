@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Nip\Controllers\Tests;
 
 use Nip\Controllers\AbstractController;
+use Nip\Controllers\Traits\HasViewTrait;
 use Nip\Http\Response\JsonResponse;
 use Nip\Http\Response\Response;
+use Nip\View\View;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
@@ -121,5 +123,45 @@ class AbstractControllerTest extends AbstractTest
         // Without router service, should fallback to basic URL construction
         self::assertStringContainsString('test-route', $url);
         self::assertStringContainsString('id=123', $url);
+    }
+
+    public function testRenderReturnsTheNamedTemplate()
+    {
+        $controller = new class extends AbstractController {
+            use HasViewTrait;
+
+            public function page(string $view)
+            {
+                return $this->render($view, ['title' => 'Hello']);
+            }
+
+            public function registerViewPaths(View $view): void
+            {
+                $view->setBasePath(TEST_FIXTURE_PATH . '/views');
+            }
+        };
+        $controller->setName('base');
+
+        ob_start();
+        $short = $controller->page('named')->getContent();
+        $full = $controller->page('other/named')->getContent();
+
+        self::assertSame('', ob_get_clean());
+        self::assertStringContainsString('base/named: Hello', $short);
+        self::assertStringContainsString('other/named: Hello', $full);
+    }
+
+    public function testRenderNeedsViews()
+    {
+        $controller = new class extends AbstractController {
+            public function page()
+            {
+                return $this->renderView('named');
+            }
+        };
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('HasViewTrait');
+        $controller->page();
     }
 }

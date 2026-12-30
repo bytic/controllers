@@ -33,3 +33,9 @@ use Nip\Controllers\Attributes\NotAnAction;
 #[NotAnAction]
 public function helper() {}
 ```
+
+## Redirects
+
+`$this->redirect($url)` stops the action, and the kernel sends the response. So middleware and
+listeners of the response also run for redirects. Steps after the action, such as `afterAction()`,
+are skipped, as in earlier versions.

@@ -46,7 +46,7 @@ trait ActionCallTrait
             if ($this->validAction($method)) {
                 $this->setAction($method);
 
-                return $this->runAction($method, $parameters);
+                return $this->catchRedirect(fn () => $this->runAction($method, $parameters));
             } else {
                 throw new NotFoundHttpException('Controller method [' . $method . '] not found for ' . static::class);
             }
@@ -79,6 +79,14 @@ trait ActionCallTrait
         }
 
         return $this->getResponse(true);
+    }
+
+    /**
+     * Tells the kernel if callAction() accepts this method, before it looks at the method's arguments.
+     */
+    public function acceptsAction(string $method): bool
+    {
+        return (bool) $this->validAction($method);
     }
 
     /**

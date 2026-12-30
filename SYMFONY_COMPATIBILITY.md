@@ -64,6 +64,9 @@ Renders a view and returns a Response.
 return $this->render('products/show', ['product' => $product]);
 ```
 
+The controller needs `HasViewTrait`. The view is rendered inside the layout, as its `content` block. A name
+without a slash, such as `show`, is looked up in the folder of the controller.
+
 #### `renderView(string $view, array $parameters = []): string`
 
 Renders a view and returns the rendered content as a string.

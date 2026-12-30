@@ -58,7 +58,7 @@ class ControllerViewHydrator
     public static function populatePath($view, $controller = null)
     {
         $path = ViewPathDetector::for($controller);
-        if (is_dir($path)) {
+        if (\is_string($path) && is_dir($path)) {
             $view->setBasePath($path);
         }
 
