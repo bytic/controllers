@@ -8,6 +8,7 @@ use Nip\Controllers\Controller;
 use Nip\Controllers\Tests\AbstractTest;
 use Nip\Controllers\Tests\Fixtures\Controllers\ActionVisibilityController;
 use Nip\Controllers\Tests\Fixtures\Controllers\BaseControllerWithUtilityMethods;
+use Nip\Controllers\Tests\Fixtures\Controllers\TraitActionsController;
 use Nip\Http\Response\Response;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -54,6 +55,16 @@ class ControllerActionCallTest extends AbstractTest
             } catch (NotFoundHttpException $exception) {
                 self::assertStringContainsString($method, $exception->getMessage());
             }
+        }
+    }
+
+    public function testTraitMethods()
+    {
+        $controller = new TraitActionsController();
+
+        self::assertTrue($controller->isAction('fromTrait'));
+        foreach (['helper', 'getView', 'setView', 'populateView', 'setLayout', 'registerViewPaths'] as $method) {
+            self::assertFalse($controller->isAction($method), $method);
         }
     }
 
