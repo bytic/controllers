@@ -131,14 +131,18 @@ abstract class AbstractController extends Controller
      *
      * @param string $route      The name of the route
      * @param array  $parameters An array of parameters
+     * @param int    $referenceType One of the constants of UrlGeneratorInterface, ABSOLUTE_PATH by default. It is
+     *                              not in the signature before 3.0, so that classes which override this method work.
      *
      * @return string The generated URL
      */
-    protected function generateUrl(string $route, array $parameters = []): string
+    protected function generateUrl(string $route, array $parameters = []/* , int $referenceType */): string
     {
         // Check if router service is available
         if (function_exists('app') && app()->has('router')) {
-            return app('router')->generate($route, $parameters);
+            $referenceType = func_num_args() > 2 ? [(int) func_get_arg(2)] : [];
+
+            return app('router')->generate($route, $parameters, ...$referenceType);
         }
 
         // Fallback: construct basic URL
