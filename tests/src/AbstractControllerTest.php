@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Nip\Controllers\Tests;
 
 use Nip\Controllers\AbstractController;
+use Nip\Container\Container;
+use Nip\Controllers\Tests\Fixtures\Controllers\SymfonyStyleController;
 use Nip\Controllers\Traits\HasViewTrait;
 use Nip\Http\Response\JsonResponse;
 use Nip\Http\Response\Response;
 use Nip\View\View;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Class AbstractControllerTest.
@@ -186,5 +189,30 @@ class AbstractControllerTest extends AbstractTest
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('HasViewTrait');
         $controller->page();
+    }
+
+    public function testGenerateUrlWithReferenceType()
+    {
+        $router = \Mockery::mock();
+        $router->shouldReceive('generate')->once()->with('posts', ['id' => 1])->andReturn('/posts/1');
+        $router->shouldReceive('generate')->once()
+            ->with('posts', ['id' => 1], UrlGeneratorInterface::ABSOLUTE_URL)
+            ->andReturn('https://example.com/posts/1');
+        $previous = Container::getInstance();
+        Container::setInstance($container = new Container());
+        $container->set('router', $router);
+        \Nip\Container\Utility\Container::container(true);
+
+        $generateUrl = new \ReflectionMethod(AbstractController::class, 'generateUrl');
+        $controller = new SymfonyStyleController();
+
+        self::assertSame('/posts/1', $generateUrl->invoke($controller, 'posts', ['id' => 1]));
+        self::assertSame(
+            'https://example.com/posts/1',
+            $generateUrl->invoke($controller, 'posts', ['id' => 1], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        Container::setInstance($previous);
+        \Nip\Container\Utility\Container::container(true);
     }
 }
